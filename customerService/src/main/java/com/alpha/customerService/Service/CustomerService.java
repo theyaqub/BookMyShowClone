@@ -7,17 +7,20 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.alpha.customerService.dto.BookSeatDto;
 import com.alpha.customerService.dto.CustomerDTO;
 import com.alpha.customerService.dto.MovieResponseDTO;
 import com.alpha.customerService.dto.SeatResponseDTO;
 import com.alpha.customerService.entity.Customer;
 import com.alpha.customerService.exception.CustomerAlreadyExistException;
+import com.alpha.customerService.exception.SeatAlreadyLockedException;
 import com.alpha.customerService.repo.CustomerRepo;
 import com.alpha.customerService.response.ResponseStructure;
 
@@ -116,6 +119,28 @@ public class CustomerService {
 		        );
 
 		return response.getBody().getData();
+	}
+
+	public @Nullable ResponseEntity<ResponseStructure<BookSeatDto>> lockSeatService(BookSeatDto bookSeatDto) {
+		
+		String url="http://localhost:8080/theater/lockSeats";
+		HttpEntity<BookSeatDto> request =
+		        new HttpEntity<>(bookSeatDto);
+		try {
+			
+
+		ResponseEntity<ResponseStructure<BookSeatDto>> rs =
+		        restTemplate.exchange(
+		                url,
+		                HttpMethod.POST,
+		                request,
+		                new ParameterizedTypeReference<ResponseStructure<BookSeatDto>>() {}
+		        );
+
+		return rs;
+		}catch(Exception e) {
+			throw new SeatAlreadyLockedException(e.getMessage());
+		}
 	}
 
 }

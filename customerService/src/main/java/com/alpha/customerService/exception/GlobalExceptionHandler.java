@@ -18,4 +18,17 @@ public class GlobalExceptionHandler {
 		
 		return new ResponseEntity<ResponseStructure<String>>(rs,HttpStatus.FOUND);
 	}
+	
+	 @ExceptionHandler(SeatAlreadyLockedException.class)
+	    public ResponseEntity<ResponseStructure<String>> handleSeatAlreadyLocked(
+	            SeatAlreadyLockedException ex) {
+		 ResponseStructure<String> rs = new ResponseStructure<String>();
+			rs.setStatusCode(HttpStatus.CONFLICT.value());
+			rs.setMessage(ex.getMessage());
+			rs.setData(ex.getMessage());
+	        return new ResponseEntity<ResponseStructure<String>>(
+	                rs,
+	                HttpStatus.CONFLICT
+	        );
+	    }
 }

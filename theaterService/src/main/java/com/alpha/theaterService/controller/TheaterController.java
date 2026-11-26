@@ -116,7 +116,7 @@ public class TheaterController {
 	}
 	
 	@PostMapping("/theater/lockSeats")
-	public void bookSeat(@RequestBody BookSeatDto bookSeatDto ) {
-		theaterServices.bookSeatService(bookSeatDto);
+	public ResponseEntity<ResponseStructure<BookSeatDto>> bookSeat(@RequestBody BookSeatDto bookSeatDto ) {
+		 return theaterServices.bookSeatService(bookSeatDto);
 	}
 }

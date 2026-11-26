@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.alpha.customerService.Service.CustomerService;
+import com.alpha.customerService.dto.BookSeatDto;
 import com.alpha.customerService.dto.CustomerDTO;
 import com.alpha.customerService.dto.MovieResponseDTO;
 import com.alpha.customerService.dto.SeatResponseDTO;
@@ -69,5 +70,11 @@ public class CustomerController {
 	@GetMapping("/customer/selectSeat")
 	public @Nullable List<SeatResponseDTO> selectSeats(@RequestParam long showId) {
 		return CustomerService.SelectSeats(showId);
+	}
+	
+	
+	@PostMapping("/customer/lockSeat")
+	public @Nullable ResponseEntity<ResponseStructure<BookSeatDto>> lockSeat(@RequestBody BookSeatDto bookSeatDto) {
+		return CustomerService.lockSeatService(bookSeatDto);
 	}
 }

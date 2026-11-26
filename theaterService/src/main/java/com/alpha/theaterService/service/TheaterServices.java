@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import com.alpha.theaterService.enums.SeatCategory;
 import com.alpha.theaterService.enums.SeatStatus;
 import com.alpha.theaterService.exception.MovieAlreadyExistException;
 import com.alpha.theaterService.exception.MovieNotFoundException;
+import com.alpha.theaterService.exception.SeatAlreadyLockedException;
 import com.alpha.theaterService.exception.ShowAlreadyExistException;
 import com.alpha.theaterService.exception.ShowNotFoundException;
 import com.alpha.theaterService.exception.TheaterAlreadyExistException;
@@ -423,7 +425,7 @@ public class TheaterServices {
 	
 	@Autowired
 	private  StringRedisTemplate redisTemplate;
-	public void bookSeatService(BookSeatDto bookSeatDto) {
+	public ResponseEntity<ResponseStructure<BookSeatDto>> bookSeatService(BookSeatDto bookSeatDto) {
 		// TODO Auto-generated method stub
 		Show show=repository.findById(bookSeatDto.getShowId()).orElseThrow(()->new ShowNotFoundException());
 		List<String> seatNumbers = bookSeatDto.getSeatNo();
@@ -441,7 +443,44 @@ public class TheaterServices {
 		if (seats.size() != seatNumbers.size()) {
 		    throw new RuntimeException("Some seats do not exist for this show");
 		}
-			
+		
+		// Create Redis keys for each seat
+		List<String> redisKeys = seatNumbers.stream()
+		        .map(seatNo -> "lockseat:" + bookSeatDto.getShowId() + ":" + seatNo)
+		        .toList();
+
+		// Lua script for atomic seat locking
+		DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+
+		script.setScriptText(
+		        "for i = 1, #KEYS do " +
+		        "if redis.call('EXISTS', KEYS[i]) == 1 then return 0 end " +
+		        "end " +
+		        "for i = 1, #KEYS do " +
+		        "redis.call('SET', KEYS[i], ARGV[1], 'EX', ARGV[2]) " +
+		        "end " +
+		        "return 1"
+		);
+
+		script.setResultType(Long.class);
+
+		// Execute the script
+		Long result = redisTemplate.execute(
+		        script,
+		        redisKeys,
+		        String.valueOf(bookSeatDto.getCustomerId()),
+		        "300"
+		);
+
+		if (result == null || !result.equals(1L)) {
+		    throw new SeatAlreadyLockedException("Some seats are already locked");
+		}
+		
+		ResponseStructure<BookSeatDto> rs=new ResponseStructure<BookSeatDto>();
+		rs.setData(bookSeatDto);
+		rs.setMessage("conform booking by payment");
+		rs.setStatuscode(HttpStatus.OK.value());
+		return new ResponseEntity<ResponseStructure<BookSeatDto>>(rs, HttpStatus.OK);
 		
 	}
 
