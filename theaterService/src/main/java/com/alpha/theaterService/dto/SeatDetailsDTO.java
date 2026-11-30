@@ -11,6 +11,10 @@ public class SeatDetailsDTO {
 		this.price = price;
 	}
 
+	public long getPrice() {
+		return price;
+	}
+
 	public String getSeatNo() {
         return seatNo;
     }

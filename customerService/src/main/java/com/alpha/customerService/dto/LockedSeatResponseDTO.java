@@ -1,42 +1,12 @@
 package com.alpha.customerService.dto;
-import java.math.BigDecimal;
+
 import java.util.List;
 
 public class LockedSeatResponseDTO {
 
     private long showId;
-    private List<SeatDetails> seatDetails;
-
-    public static class SeatDetails {
-
-        private String category;
-        private BigDecimal price;
-        private String seatNo;
-
-        public String getCategory() {
-            return category;
-        }
-
-        public void setCategory(String category) {
-            this.category = category;
-        }
-
-        public BigDecimal getPrice() {
-            return price;
-        }
-
-        public void setPrice(BigDecimal price) {
-            this.price = price;
-        }
-
-        public String getSeatNo() {
-            return seatNo;
-        }
-
-        public void setSeatNo(String seatNo) {
-            this.seatNo = seatNo;
-        }
-    }
+    private ShowDetailsDTO showDetails;
+    private List<SeatDetailsDTO> seatDetails;
 
     public long getShowId() {
         return showId;
@@ -46,11 +16,19 @@ public class LockedSeatResponseDTO {
         this.showId = showId;
     }
 
-    public List<SeatDetails> getSeatDetails() {
+    public ShowDetailsDTO getShowDetails() {
+        return showDetails;
+    }
+
+    public void setShowDetails(ShowDetailsDTO showDetails) {
+        this.showDetails = showDetails;
+    }
+
+    public List<SeatDetailsDTO> getSeatDetails() {
         return seatDetails;
     }
 
-    public void setSeatDetails(List<SeatDetails> seatDetails) {
+    public void setSeatDetails(List<SeatDetailsDTO> seatDetails) {
         this.seatDetails = seatDetails;
     }
 }

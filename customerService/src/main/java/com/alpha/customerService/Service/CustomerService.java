@@ -1,6 +1,8 @@
 package com.alpha.customerService.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,11 +20,14 @@ import com.alpha.customerService.dto.BookSeatDto;
 import com.alpha.customerService.dto.CustomerDTO;
 import com.alpha.customerService.dto.LockedSeatResponseDTO;
 import com.alpha.customerService.dto.MovieResponseDTO;
+import com.alpha.customerService.dto.SeatDetailsDTO;
 import com.alpha.customerService.dto.SeatResponseDTO;
 import com.alpha.customerService.entity.Customer;
+import com.alpha.customerService.entity.Ticket;
 import com.alpha.customerService.exception.CustomerAlreadyExistException;
 import com.alpha.customerService.exception.SeatAlreadyLockedException;
 import com.alpha.customerService.repo.CustomerRepo;
+import com.alpha.customerService.repo.TicketRepository;
 import com.alpha.customerService.response.ResponseStructure;
 
 
@@ -121,7 +126,9 @@ public class CustomerService {
 
 		return response.getBody().getData();
 	}
-
+	
+	@Autowired
+	private TicketRepository ticketRepository;
 	public LockedSeatResponseDTO lockSeatsService(BookSeatDto bookSeatDTo) {
 
 	    String url = "http://localhost:8080/theater/lockSeats";
@@ -133,7 +140,44 @@ public class CustomerService {
 	                    LockedSeatResponseDTO.class
 	            );
 
-	    return response.getBody();
+	    LockedSeatResponseDTO lockedResponse = response.getBody();
+
+	    if (lockedResponse == null) {
+	        throw new RuntimeException("Seat locking response is empty");
+	    }
+
+	    // Fetch customer
+	    Customer customer = customerRepo.findById(bookSeatDTo.getCustomerId())
+	            .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+	    // Calculate total booking price
+	    double totalPrice = (double) lockedResponse.getSeatDetails()
+	            .stream()
+	            .mapToLong(SeatDetailsDTO::getPrice)
+	            .sum();
+
+	    // We will create the ticket objects here in the next step
+	    List<Ticket> tickets = new ArrayList<>();
+
+	    for (SeatDetailsDTO seatDetail : lockedResponse.getSeatDetails()) {
+
+	        Ticket ticket = new Ticket();
+
+	        ticket.setUsername(customer.getName());
+	        ticket.setSeatNo(seatDetail.getSeatNo());
+	        ticket.setMovieName(lockedResponse.getShowDetails().getMovieName());
+	        ticket.setScreenNo(lockedResponse.getShowDetails().getScreenNumber());
+	        ticket.setTotalAmount(seatDetail.getPrice());
+	        ticket.setDate(lockedResponse.getShowDetails().getShowDate());
+	        ticket.setLanguage(lockedResponse.getShowDetails().getLanguage());
+	        ticket.setBookingDate(LocalDateTime.now());
+	        ticket.setCustomer(customer);
+	        ticket.setTheaterId(lockedResponse.getShowDetails().getTheaterId());
+	        tickets.add(ticket);
+	    }
+	    ticketRepository.saveAll(tickets);
+	    
+	    return lockedResponse;
 	}
 
 }

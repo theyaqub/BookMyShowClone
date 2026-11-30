@@ -41,10 +41,9 @@ public class Ticket {
 	}
 
 	// Parameterized constructor
-	public Ticket(Long id, String username, String seatNo, String showName, String movieName, int screenNo,
+	public Ticket( String username, String seatNo, String showName, String movieName, int screenNo,
 			double totalAmount, LocalDate date, String language, LocalDateTime bookingDate, long theaterId) {
 
-		this.id = id;
 		this.username = username;
 		this.seatNo = seatNo;
 		this.showName = showName;
@@ -146,4 +145,14 @@ public class Ticket {
 	public void setTheaterId(long theaterId) {
 		this.theaterId = theaterId;
 	}
+
+	public Customer getCustomer() {
+		return customer;
+	}
+
+	public void setCustomer(Customer customer) {
+		this.customer = customer;
+	}
+
+	
 }
