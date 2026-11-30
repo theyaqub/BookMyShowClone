@@ -1,34 +1,31 @@
-
 package com.alpha.theaterService.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class ShowRequestDto {
 
     private long movieId;
-
     private long theaterId;
-
     private LocalDate showDate;
-
     private LocalTime showTime;
-
     private int screenNumber;
-    
     private int seatCapacity;
 
-    // Getters and Setters
+    private long silverPrice;
+    private long goldPrice;
+    private long premiumPrice;
 
     public int getSeatCapacity() {
-		return seatCapacity;
-	}
+        return seatCapacity;
+    }
 
-	public void setSeatCapacity(int seatCapacity) {
-		this.seatCapacity = seatCapacity;
-	}
+    public void setSeatCapacity(int seatCapacity) {
+        this.seatCapacity = seatCapacity;
+    }
 
-	public long getMovieId() {
+    public long getMovieId() {
         return movieId;
     }
 
@@ -66,5 +63,29 @@ public class ShowRequestDto {
 
     public void setScreenNumber(int screenNumber) {
         this.screenNumber = screenNumber;
+    }
+
+    public long getSilverPrice() {
+        return silverPrice;
+    }
+
+    public void setSilverPrice(long silverPrice) {
+        this.silverPrice = silverPrice;
+    }
+
+    public long getGoldPrice() {
+        return goldPrice;
+    }
+
+    public void setGoldPrice(long goldPrice) {
+        this.goldPrice = goldPrice;
+    }
+
+    public long getPremiumPrice() {
+        return premiumPrice;
+    }
+
+    public void setPremiumPrice(long premiumPrice) {
+        this.premiumPrice = premiumPrice;
     }
 }

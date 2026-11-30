@@ -16,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 
 import com.alpha.customerService.dto.BookSeatDto;
 import com.alpha.customerService.dto.CustomerDTO;
+import com.alpha.customerService.dto.LockedSeatResponseDTO;
 import com.alpha.customerService.dto.MovieResponseDTO;
 import com.alpha.customerService.dto.SeatResponseDTO;
 import com.alpha.customerService.entity.Customer;
@@ -121,26 +122,18 @@ public class CustomerService {
 		return response.getBody().getData();
 	}
 
-	public @Nullable ResponseEntity<ResponseStructure<BookSeatDto>> lockSeatService(BookSeatDto bookSeatDto) {
-		
-		String url="http://localhost:8080/theater/lockSeats";
-		HttpEntity<BookSeatDto> request =
-		        new HttpEntity<>(bookSeatDto);
-		try {
-			
+	public LockedSeatResponseDTO lockSeatsService(BookSeatDto bookSeatDTo) {
 
-		ResponseEntity<ResponseStructure<BookSeatDto>> rs =
-		        restTemplate.exchange(
-		                url,
-		                HttpMethod.POST,
-		                request,
-		                new ParameterizedTypeReference<ResponseStructure<BookSeatDto>>() {}
-		        );
+	    String url = "http://localhost:8080/theater/lockSeats";
 
-		return rs;
-		}catch(Exception e) {
-			throw new SeatAlreadyLockedException(e.getMessage());
-		}
+	    ResponseEntity<LockedSeatResponseDTO> response =
+	            restTemplate.postForEntity(
+	                    url,
+	                    bookSeatDTo,
+	                    LockedSeatResponseDTO.class
+	            );
+
+	    return response.getBody();
 	}
 
 }

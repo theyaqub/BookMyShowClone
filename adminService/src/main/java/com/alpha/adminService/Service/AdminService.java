@@ -42,7 +42,8 @@ public class AdminService {
 		
 		
 		MovieResponseDTO movie=response.getBody().getData();
-		System.out.println(movie);
+		
+		
 		
 	}
 	

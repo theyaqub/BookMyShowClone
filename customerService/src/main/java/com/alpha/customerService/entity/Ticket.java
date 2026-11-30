@@ -30,7 +30,8 @@ public class Ticket {
 
 	private LocalDateTime bookingDate;
 
-	@OneToOne
+	@ManyToOne
+	@JoinColumn(name = "customer_id")
 	private Customer customer;
 	
 	private long theaterId;

@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.alpha.theaterService.dto.BookSeatDto;
+import com.alpha.theaterService.dto.LockedSeatResponseDTO;
 import com.alpha.theaterService.dto.ResponseStructure;
 import com.alpha.theaterService.dto.ShowRequestDto;
+import com.alpha.theaterService.dto.TheaterDto;
 import com.alpha.theaterService.dto.UpdateShowDto;
 import com.alpha.theaterService.entity.Movie;
 import com.alpha.theaterService.entity.Seat;
@@ -116,7 +118,23 @@ public class TheaterController {
 	}
 	
 	@PostMapping("/theater/lockSeats")
-	public ResponseEntity<ResponseStructure<BookSeatDto>> bookSeat(@RequestBody BookSeatDto bookSeatDto ) {
+	public LockedSeatResponseDTO bookSeat(@RequestBody BookSeatDto bookSeatDto ) {
 		 return theaterServices.bookSeatService(bookSeatDto);
 	}
+	@PatchMapping("/theater/updateAccount")
+	public ResponseEntity<ResponseStructure<Theater>> updateTheaterAccount(@RequestParam long theaterId,@RequestBody TheaterDto dto ) {
+		return theaterServices.updateTheaterAccountService(theaterId,dto);
+	}
+	
+	@DeleteMapping("/theater/show/delete")
+	public ResponseEntity<ResponseStructure<String>> deleteShowInTheaterById(@RequestParam long showId,@RequestParam long theaterId) {
+		return theaterServices.deleteShowInTheaterByIdService(showId,theaterId);
+	}
+	
+	@GetMapping("/theater/show/findByDate")
+	public ResponseEntity<ResponseStructure<List<Show>>> findByShowByDate(@RequestParam long theaterId,@RequestParam LocalDate showDate) {
+		return theaterServices.findByShowByDateService(theaterId,showDate);
+	}
+	
+	
 }

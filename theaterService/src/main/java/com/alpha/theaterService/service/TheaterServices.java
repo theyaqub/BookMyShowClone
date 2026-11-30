@@ -11,10 +11,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.alpha.theaterService.dto.BookSeatDto;
+import com.alpha.theaterService.dto.LockedSeatResponseDTO;
 import com.alpha.theaterService.dto.MovieRequestDTO;
 import com.alpha.theaterService.dto.MovieResponseDTO;
 import com.alpha.theaterService.dto.ResponseStructure;
+import com.alpha.theaterService.dto.SeatDetailsDTO;
+import com.alpha.theaterService.dto.ShowDetailsDTO;
 import com.alpha.theaterService.dto.ShowRequestDto;
+import com.alpha.theaterService.dto.TheaterDto;
 import com.alpha.theaterService.dto.UpdateShowDto;
 import com.alpha.theaterService.entity.Address;
 import com.alpha.theaterService.entity.Movie;
@@ -289,7 +293,7 @@ public class TheaterServices {
 	    return rs;
 	}
 	
-	private List<Seat> generateSeats(Show show, int seatCapacity) {
+	private List<Seat> generateSeats(Show show, int seatCapacity,long goldprice,long premiumprice,long silverprice) {
 
 	    if (seatCapacity <= 0) {
 	        throw new IllegalArgumentException(
@@ -320,20 +324,24 @@ public class TheaterServices {
 	                (char) ('A' + rowIndex) + "" + seatNumber;
 
 	        SeatCategory category;
-
+	        long price;
 	        if (rowIndex < silverRows) {
 	            category = SeatCategory.SILVER;
+	            price=goldprice;
 	        } else if (rowIndex < silverRows + goldRows) {
 	            category = SeatCategory.GOLD;
+	            price=silverprice;
 	        } else {
 	            category = SeatCategory.PREMIUM;
+	            price=premiumprice;
 	        }
 
 	        Seat seat = new Seat(
 	                seatNo,
 	                category,
 	                SeatStatus.AVAILABLE,
-	                show
+	                show,
+	                price
 	        );
 
 	        seats.add(seat);
@@ -377,7 +385,10 @@ public class TheaterServices {
 	    // 5. Generate seats for this show
 	    List<Seat> seats = generateSeats(
 	            show,
-	            dto.getSeatCapacity()
+	            dto.getSeatCapacity(),
+	            dto.getGoldPrice(),
+	            dto.getPremiumPrice(),
+	            dto.getSilverPrice()
 	    );
 
 	    // 6. Attach seats to show
@@ -425,7 +436,7 @@ public class TheaterServices {
 	
 	@Autowired
 	private  StringRedisTemplate redisTemplate;
-	public ResponseEntity<ResponseStructure<BookSeatDto>> bookSeatService(BookSeatDto bookSeatDto) {
+	public LockedSeatResponseDTO bookSeatService(BookSeatDto bookSeatDto) {
 		// TODO Auto-generated method stub
 		Show show=repository.findById(bookSeatDto.getShowId()).orElseThrow(()->new ShowNotFoundException());
 		List<String> seatNumbers = bookSeatDto.getSeatNo();
@@ -475,12 +486,89 @@ public class TheaterServices {
 		if (result == null || !result.equals(1L)) {
 		    throw new SeatAlreadyLockedException("Some seats are already locked");
 		}
+		LockedSeatResponseDTO response = new LockedSeatResponseDTO();
+		response.setShowId(bookSeatDto.getShowId());
+		ShowDetailsDTO showDetails = new ShowDetailsDTO();
+
+		showDetails.setMovieName(show.getMovie().getTitle());
+		showDetails.setLanguage(show.getMovie().getLanguage());
+		showDetails.setShowDate(show.getShowDate());
+		showDetails.setShowTime(show.getShowTime());
+		showDetails.setScreenNumber(show.getScreenNumber());
+		showDetails.setTheaterId(show.getTheater().getId());
+
+		response.setShowDetails(showDetails);
+
+
+		List<SeatDetailsDTO> seatDetails = new ArrayList<>();
+
+		for (Seat seat : seats) {
+
+		    SeatDetailsDTO detail = new SeatDetailsDTO();
+
+		    detail.setSeatNo(seat.getSeatNo());
+
+		    detail.setCategory(seat.getCategory().name());
+
+		    detail.setPrice(seat.getPrice());
+
+		    seatDetails.add(detail);
+		}
+		response.setSeatDetails(seatDetails);
+		return response;
 		
-		ResponseStructure<BookSeatDto> rs=new ResponseStructure<BookSeatDto>();
-		rs.setData(bookSeatDto);
-		rs.setMessage("conform booking by payment");
+		
+	}
+
+	public ResponseEntity<ResponseStructure<Theater>> updateTheaterAccountService(long theaterId, TheaterDto dto) {
+		
+		Theater theater=theaterRepository.findById(theaterId).orElseThrow(()-> new TheaterNotFoundException());
+		
+		theater.setAddress(dto.getAddress());
+		theater.setCity(dto.getCity());
+		theater.setContactNumber(dto.getContactNumber());
+		theater.setDescription(dto.getDescription());
+		theater.setMailId(dto.getMailId());
+		theater.setName(dto.getMailId());
+		theater.setStatus(dto.getStatus());
+		theater.setTotalScreens(dto.getTotalScreens());
+		
+		Theater savedTheater=theaterRepository.save(theater);
+		ResponseStructure<Theater> rs=new ResponseStructure<Theater>();
+		rs.setData(savedTheater);
+		rs.setMessage("updated");
 		rs.setStatuscode(HttpStatus.OK.value());
-		return new ResponseEntity<ResponseStructure<BookSeatDto>>(rs, HttpStatus.OK);
+		
+		return new ResponseEntity<ResponseStructure<Theater>>(rs,HttpStatus.OK);
+		
+		
+	}
+
+	public ResponseEntity<ResponseStructure<String>> deleteShowInTheaterByIdService(long showId, long theaterId) {
+		
+		Theater theater=theaterRepository.findById(theaterId).orElseThrow(()-> new TheaterNotFoundException());
+		Show show= repository.findById(showId).orElseThrow(()->new ShowNotFoundException());
+		
+		repository.delete(show);
+		ResponseStructure<String> rs=new ResponseStructure<String>();
+		rs.setData("show deleted");
+		rs.setMessage("show deleted");
+		rs.setStatuscode(HttpStatus.OK.value());
+		
+		return new ResponseEntity<ResponseStructure<String>>(rs,HttpStatus.OK);
+				
+	}
+
+	public ResponseEntity<ResponseStructure<List<Show>>> findByShowByDateService(long theaterId, LocalDate showDate) {
+		Theater theater=theaterRepository.findById(theaterId).orElseThrow(()-> new TheaterNotFoundException());
+		List<Show> listShow=repository.findByShowDateAndTheater_Id(showDate,theaterId);
+		
+		ResponseStructure<List<Show>> rs= new ResponseStructure<List<Show>>();
+		rs.setData(listShow);
+		rs.setMessage("list of shows");
+		rs.setStatuscode(HttpStatus.OK.value());
+		
+		return new ResponseEntity<ResponseStructure<List<Show>>>(rs,HttpStatus.OK);
 		
 	}
 

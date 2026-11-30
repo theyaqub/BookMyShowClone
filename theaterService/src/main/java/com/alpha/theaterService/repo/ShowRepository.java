@@ -30,4 +30,6 @@ public interface ShowRepository
 	        LocalDate showDate,
 	        String city
 	);
+	public List<Show>
+	findByShowDateAndTheater_Id(LocalDate showDate,long theaterId);
 }

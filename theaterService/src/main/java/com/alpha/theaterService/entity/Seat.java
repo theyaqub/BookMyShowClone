@@ -31,8 +31,26 @@ public class Seat {
     @ManyToOne
     @JoinColumn(name = "show_id")
     private Show show;
+    private long price;
 
-    public Seat() {
+    public Seat( String seatNo, SeatCategory category, SeatStatus status, Show show, long price) {
+		super();
+		this.seatNo = seatNo;
+		this.category = category;
+		this.status = status;
+		this.show = show;
+		this.price = price;
+	}
+
+	public long getPrice() {
+		return price;
+	}
+
+	public void setPrice(long price) {
+		this.price = price;
+	}
+
+	public Seat() {
     }
 
     public Seat(String seatNo, SeatCategory category2,
