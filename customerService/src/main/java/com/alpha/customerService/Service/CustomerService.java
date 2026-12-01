@@ -22,6 +22,7 @@ import com.alpha.customerService.dto.LockedSeatResponseDTO;
 import com.alpha.customerService.dto.MovieResponseDTO;
 import com.alpha.customerService.dto.SeatDetailsDTO;
 import com.alpha.customerService.dto.SeatResponseDTO;
+import com.alpha.customerService.dto.SeatStatusUpdateDto;
 import com.alpha.customerService.entity.Customer;
 import com.alpha.customerService.entity.Ticket;
 import com.alpha.customerService.exception.CustomerAlreadyExistException;
@@ -176,7 +177,21 @@ public class CustomerService {
 	        tickets.add(ticket);
 	    }
 	    ticketRepository.saveAll(tickets);
+	    // sending the seat id and seatno to change the seat status to booked 
+	    String url1="http://localhost:8080/theater/updateSeatsStatus";
+	    SeatStatusUpdateDto statusUpdateDto=new SeatStatusUpdateDto();
+	    statusUpdateDto.setShowId(lockedResponse.getShowId());
+	    statusUpdateDto.setSeatNos(lockedResponse.getSeatDetails().stream()
+	            .map(SeatDetailsDTO::getSeatNo)
+	            .toList()
+	    		);
 	    
+	    ResponseEntity<Void>  response1=restTemplate.postForEntity(
+	    		url1,
+	    		statusUpdateDto,
+	    		Void.class
+	    		);
+	    		
 	    return lockedResponse;
 	}
 

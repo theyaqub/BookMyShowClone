@@ -16,6 +16,7 @@ import com.alpha.theaterService.dto.MovieRequestDTO;
 import com.alpha.theaterService.dto.MovieResponseDTO;
 import com.alpha.theaterService.dto.ResponseStructure;
 import com.alpha.theaterService.dto.SeatDetailsDTO;
+import com.alpha.theaterService.dto.SeatStatusUpdateDto;
 import com.alpha.theaterService.dto.ShowDetailsDTO;
 import com.alpha.theaterService.dto.ShowRequestDto;
 import com.alpha.theaterService.dto.TheaterDto;
@@ -327,10 +328,10 @@ public class TheaterServices {
 	        long price;
 	        if (rowIndex < silverRows) {
 	            category = SeatCategory.SILVER;
-	            price=goldprice;
+	            price=silverprice;
 	        } else if (rowIndex < silverRows + goldRows) {
 	            category = SeatCategory.GOLD;
-	            price=silverprice;
+	            price=goldprice;
 	        } else {
 	            category = SeatCategory.PREMIUM;
 	            price=premiumprice;
@@ -529,7 +530,7 @@ public class TheaterServices {
 		theater.setContactNumber(dto.getContactNumber());
 		theater.setDescription(dto.getDescription());
 		theater.setMailId(dto.getMailId());
-		theater.setName(dto.getMailId());
+		theater.setName(dto.getName());
 		theater.setStatus(dto.getStatus());
 		theater.setTotalScreens(dto.getTotalScreens());
 		
@@ -571,6 +572,25 @@ public class TheaterServices {
 		return new ResponseEntity<ResponseStructure<List<Show>>>(rs,HttpStatus.OK);
 		
 	}
+
+	@Transactional
+	public void updateSeatsStatusService(SeatStatusUpdateDto statusUpdateDto) {
+		
+		Show show=repository.findById(statusUpdateDto.getShowId()).orElseThrow(
+				()-> new ShowNotFoundException()
+				);
+		List<Seat> listSeats= seatRepository.findByShow_IdAndSeatNoIn(
+				show.getId(),
+				statusUpdateDto.getSeatNos()
+				);
+		
+		for(Seat seat:listSeats) {
+			seat.setStatus(SeatStatus.BOOKED);
+		}
+		seatRepository.saveAll(listSeats);
+		
+	}
+	
 
 
 }

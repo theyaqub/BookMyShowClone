@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.alpha.theaterService.dto.BookSeatDto;
 import com.alpha.theaterService.dto.LockedSeatResponseDTO;
 import com.alpha.theaterService.dto.ResponseStructure;
+import com.alpha.theaterService.dto.SeatStatusUpdateDto;
 import com.alpha.theaterService.dto.ShowRequestDto;
 import com.alpha.theaterService.dto.TheaterDto;
 import com.alpha.theaterService.dto.UpdateShowDto;
@@ -134,6 +135,12 @@ public class TheaterController {
 	@GetMapping("/theater/show/findByDate")
 	public ResponseEntity<ResponseStructure<List<Show>>> findByShowByDate(@RequestParam long theaterId,@RequestParam LocalDate showDate) {
 		return theaterServices.findByShowByDateService(theaterId,showDate);
+	}
+	
+	@PostMapping("/theater/updateSeatsStatus")
+	public ResponseEntity<Object> updateSeatsStatus(@RequestBody SeatStatusUpdateDto statusUpdateDto) {
+		theaterServices.updateSeatsStatusService(statusUpdateDto);
+		   return ResponseEntity.ok().build();
 	}
 	
 	
