@@ -18,18 +18,32 @@ public class Movie {
     @Column(name = "movie_cast")
     private String cast;
     private String language;
+    @Column(nullable = false)
+    private int duration;
+    
+    // Parameterized Constructor
+    public Movie( String title, String description, String cast, String language, int duration) {
+		super();
+		this.title = title;
+		this.description = description;
+		this.cast = cast;
+		this.language = language;
+		this.duration = duration;
+	}
 
-    // Default Constructor
+	public int getDuration() {
+		return duration;
+	}
+
+	public void setDuration(int duration) {
+		this.duration = duration;
+	}
+
+	// Default Constructor
     public Movie() {
     }
 
-    // Parameterized Constructor
-    public Movie(String title, String description, String cast, String language) {
-        this.title = title;
-        this.description = description;
-        this.cast = cast;
-        this.language = language;
-    }
+   
 
     // Getters and Setters
 
@@ -73,15 +87,9 @@ public class Movie {
         this.language = language;
     }
 
-    // toString Method
     @Override
-    public String toString() {
-        return "Movie{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", description='" + description + '\'' +
-                ", cast='" + cast + '\'' +
-                ", language='" + language + '\'' +
-                '}';
-    }
+	public String toString() {
+		return "Movie [id=" + id + ", title=" + title + ", description=" + description + ", cast=" + cast
+				+ ", language=" + language + ", duration=" + duration + "]";
+	}
 }

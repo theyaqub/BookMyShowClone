@@ -4,9 +4,18 @@ package com.alpha.theaterService.dto;
 public class MovieRequestDTO {
 
     private String title;
-    private String description;
+    public int getDuration() {
+		return duration;
+	}
+
+	public void setDuration(int duration) {
+		this.duration = duration;
+	}
+
+	private String description;
     private String cast;
     private String language;
+    private int duration;
 
     // Default Constructor
     public MovieRequestDTO() {

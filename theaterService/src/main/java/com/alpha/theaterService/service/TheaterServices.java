@@ -1,6 +1,7 @@
 package com.alpha.theaterService.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,12 +101,14 @@ public class TheaterServices {
 		if(addMovieRepo.existsByTitleIgnoreCaseAndLanguageIgnoreCase(dto.getTitle(),dto.getLanguage())) {
 			throw new MovieAlreadyExistException();
 		}
+		
+		
 		Movie movie=new Movie();
 		movie.setTitle(dto.getTitle());
 		movie.setDescription(dto.getDescription());
 		movie.setCast(dto.getCast());
 		movie.setLanguage(dto.getLanguage());
-		
+		movie.setDuration(dto.getDuration());
 		Movie SaveMovie=addMovieRepo.save(movie);
 		
 		MovieResponseDTO movieResponseDTO=new MovieResponseDTO();
@@ -114,7 +117,7 @@ public class TheaterServices {
 		movieResponseDTO.setDescription(SaveMovie.getDescription());
 		movieResponseDTO.setCast(SaveMovie.getCast());
 		movieResponseDTO.setLanguage(SaveMovie.getLanguage());
-		
+		movieResponseDTO.setDuration(SaveMovie.getDuration());
 		rs.setStatuscode(HttpStatus.CREATED.value());
         rs.setMessage("Movie added successfully");
         rs.setData(movieResponseDTO);
@@ -241,6 +244,40 @@ public class TheaterServices {
 			throw new ShowAlreadyExistException();
 		}
 		Show show = repository.findById(d.getId()).orElseThrow(()->new ShowAlreadyExistException());
+		
+		List<Show> existingShows =
+			    repository.findByTheater_IdAndScreenNumberAndShowDate(
+			        show.getTheater().getId(),
+			        d.getScreenNumber(),
+			        d.getShowDate()
+			    );
+		LocalDateTime newStart = LocalDateTime.of(
+			    d.getShowDate(), d.getShowTime()
+			);
+
+			LocalDateTime newEnd = newStart.plusMinutes(
+			    show.getMovie().getDuration()
+			);
+
+			for (Show existingShow : existingShows) {
+
+			    LocalDateTime existingStart = LocalDateTime.of(
+			        existingShow.getShowDate(),
+			        existingShow.getShowTime()
+			    );
+
+			    LocalDateTime existingEnd = existingStart.plusMinutes(
+			        existingShow.getMovie().getDuration()
+			    );
+
+			    if (newStart.isBefore(existingEnd) &&
+			        newEnd.isAfter(existingStart)) {
+
+			        throw new RuntimeException(
+			            "Another show is already scheduled during this time"
+			        );
+			    }
+			}
 		ResponseStructure<Show>rs =new ResponseStructure<Show>();		
 		show.setScreenNumber(d.getScreenNumber());
 		show.setShowDate(d.getShowDate());
@@ -373,6 +410,41 @@ public class TheaterServices {
 	    if (exists) {
 	        throw new ShowAlreadyExistException();
 	    }
+	    LocalDateTime newStart = LocalDateTime.of(
+	    	    dto.getShowDate(),
+	    	    dto.getShowTime()
+	    	);
+
+	    LocalDateTime newEnd = newStart.plusMinutes(
+	    	    movie.getDuration()
+	    	);
+	    	
+	    	List<Show> existingShows =
+	    		    repository.findByTheater_IdAndScreenNumberAndShowDate(
+	    		        theater.getId(),
+	    		        dto.getScreenNumber(),
+	    		        dto.getShowDate()
+	    		    );
+
+	    		for (Show existingShow : existingShows) {
+
+	    		    LocalDateTime existingStart = LocalDateTime.of(
+	    		        existingShow.getShowDate(),
+	    		        existingShow.getShowTime()
+	    		    );
+
+	    		    LocalDateTime existingEnd = existingStart.plusMinutes(
+	    		        existingShow.getMovie().getDuration()
+	    		    );
+
+	    		    if (newStart.isBefore(existingEnd) &&
+	    		        newEnd.isAfter(existingStart)) {
+
+	    		        throw new RuntimeException(
+	    		            "Another show is already scheduled during this time"
+	    		        );
+	    		  }
+	    	}
 
 	    // 4. Create show
 	    Show show = new Show();
@@ -530,6 +602,9 @@ public class TheaterServices {
 		theater.setContactNumber(dto.getContactNumber());
 		theater.setDescription(dto.getDescription());
 		theater.setMailId(dto.getMailId());
+		
+		
+		
 		theater.setName(dto.getName());
 		theater.setStatus(dto.getStatus());
 		theater.setTotalScreens(dto.getTotalScreens());

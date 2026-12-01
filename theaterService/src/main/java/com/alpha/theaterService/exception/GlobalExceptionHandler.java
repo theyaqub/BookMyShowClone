@@ -77,5 +77,31 @@ public class GlobalExceptionHandler {
 	        );
 	    }
 	
+	 
+	 @ExceptionHandler(RuntimeException.class)
+	    public ResponseEntity<ResponseStructure<String>> handleRuntimeException(
+	            RuntimeException ex) {
+
+	        ResponseStructure<String> structure = new ResponseStructure<>();
+
+	        structure.setStatuscode(HttpStatus.BAD_REQUEST.value());
+	        structure.setMessage(ex.getMessage());
+	        structure.setData("Runtime Exception Occurred");
+
+	        return new ResponseEntity<>(structure, HttpStatus.BAD_REQUEST);
+	    }
+
+	    @ExceptionHandler(Exception.class)
+	    public ResponseEntity<ResponseStructure<String>> handleException(
+	            Exception ex) {
+
+	        ResponseStructure<String> structure = new ResponseStructure<>();
+
+	        structure.setStatuscode(HttpStatus.INTERNAL_SERVER_ERROR.value());
+	        structure.setMessage(ex.getMessage());
+	        structure.setData("Something went wrong");
+
+	        return new ResponseEntity<>(structure, HttpStatus.INTERNAL_SERVER_ERROR);
+	    }
 	
 }
