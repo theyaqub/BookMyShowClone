@@ -1,0 +1,27 @@
+package com.alpha.theaterService.dto;
+
+
+
+import java.util.List;
+
+public class ReleaseSeatLockDto {
+
+    private Long showId;
+    private List<String> seatNumbers;
+	public Long getShowId() {
+		return showId;
+	}
+	public void setShowId(Long showId) {
+		this.showId = showId;
+	}
+	public List<String> getSeatNumbers() {
+		return seatNumbers;
+	}
+	public void setSeatNumbers(List<String> seatNumbers) {
+		this.seatNumbers = seatNumbers;
+	}
+
+    // Generate getters and setters
+    
+    
+}

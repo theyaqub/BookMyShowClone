@@ -33,4 +33,7 @@ public interface ShowRepository
 	public List<Show>
 	findByShowDateAndTheater_Id(LocalDate showDate,long theaterId);
 	public List<Show> findByTheater_IdAndScreenNumberAndShowDate(Long id, int screenNumber, LocalDate showDate);
+	public List<Show> findByTheater_IdAndScreenNumberAndShowDateBetween(long theaterId, int screen, LocalDate minusDays,
+			LocalDate plusDays);
+	List<Show> findByTheater_IdAndScreenNumber(Long theaterId, int screenNumber);
 }

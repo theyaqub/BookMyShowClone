@@ -103,5 +103,15 @@ public class GlobalExceptionHandler {
 
 	        return new ResponseEntity<>(structure, HttpStatus.INTERNAL_SERVER_ERROR);
 	    }
-	
+	    @ExceptionHandler(ShowScheduleConflictException.class)
+	    public ResponseEntity<ResponseStructure<String>> handleShowScheduleConflict(
+	            ShowScheduleConflictException ex) {
+
+	        ResponseStructure<String> structure = new ResponseStructure<>();
+	        structure.setStatuscode(HttpStatus.CONFLICT.value());   // 409
+	        structure.setMessage(ex.getMessage());
+	        structure.setData("Show schedule conflict");
+
+	        return new ResponseEntity<>(structure, HttpStatus.CONFLICT);
+	    }
 }

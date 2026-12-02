@@ -9,17 +9,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
+
 import com.alpha.customerService.Service.CustomerService;
 import com.alpha.customerService.dto.BookSeatDto;
 import com.alpha.customerService.dto.CustomerDTO;
 import com.alpha.customerService.dto.LockedSeatResponseDTO;
 import com.alpha.customerService.dto.MovieResponseDTO;
+import com.alpha.customerService.dto.ReleaseSeatLockDto;
 import com.alpha.customerService.dto.SeatResponseDTO;
 import com.alpha.customerService.entity.Customer;
+import com.alpha.customerService.entity.Ticket;
 import com.alpha.customerService.response.ResponseStructure;
 
 
@@ -77,5 +82,45 @@ public class CustomerController {
 	@PostMapping("/customer/lockSeat")
 	public @Nullable LockedSeatResponseDTO lockSeat(@RequestBody BookSeatDto bookSeatDto) {
 		return CustomerService.lockSeatsService(bookSeatDto);
+	}
+	
+	@Autowired
+	private RestTemplate restTemplate;
+	@PostMapping("/customer/releaseSeatLocks")
+	public void releaseSeatLocksService(ReleaseSeatLockDto dto) {
+
+	    String url = "http://localhost:8080/theater/releaseSeatLocks";
+
+	    ResponseEntity<String> response = restTemplate.postForEntity(
+	        url,
+	        dto,
+	        String.class
+	    );
+
+	    if (!response.getStatusCode().is2xxSuccessful()) {
+	        throw new RuntimeException("Unable to release seat locks");
+	    }
+	}
+	
+	@DeleteMapping("/customer/cancelTicket/{ticketId}")
+	public ResponseEntity<String> cancelTicketController(
+	        @PathVariable Long ticketId) {
+
+	    CustomerService.cancelTicketService(ticketId);
+
+	    return ResponseEntity.ok("Ticket cancelled successfully");
+	}
+	@GetMapping("/customer/ticketpurchase/history")
+	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketpurchasehistory(@RequestParam long customerId) {
+		return CustomerService.ticketPurchaseHistoryService(customerId);
+	}
+	
+	@GetMapping("/customer/ticketpurchase/find")
+	public ResponseEntity<ResponseStructure<Ticket>> findTicketByTicketId(@RequestParam long ticketId) {
+		return CustomerService.findTicketByTicketIdService(ticketId);
+	}
+	@GetMapping("/customer/ticketpurchase/upcoming")
+	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketpurchaseupcoming(@RequestParam long customerId) {
+		return CustomerService.ticketPurchaseUpcomingService(customerId);
 	}
 }

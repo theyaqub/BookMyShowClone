@@ -26,7 +26,9 @@ import com.alpha.customerService.dto.SeatStatusUpdateDto;
 import com.alpha.customerService.entity.Customer;
 import com.alpha.customerService.entity.Ticket;
 import com.alpha.customerService.exception.CustomerAlreadyExistException;
+import com.alpha.customerService.exception.CustomerNotFoundException;
 import com.alpha.customerService.exception.SeatAlreadyLockedException;
+import com.alpha.customerService.exception.TicketNotFoundException;
 import com.alpha.customerService.repo.CustomerRepo;
 import com.alpha.customerService.repo.TicketRepository;
 import com.alpha.customerService.response.ResponseStructure;
@@ -193,6 +195,50 @@ public class CustomerService {
 	    		);
 	    		
 	    return lockedResponse;
+	}
+
+	public void cancelTicketService(Long ticketId) {
+		
+		Ticket ticket=ticketRepository.findById(ticketId).orElseThrow(()-> new TicketNotFoundException());
+		ticketRepository.delete(ticket);
+	}
+
+	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketPurchaseHistoryService(long customerId) {
+		Customer customer=customerRepo.findById(customerId).orElseThrow(()-> new CustomerNotFoundException());
+		List<Ticket> listTickets=ticketRepository.findByCustomer_Id(customerId);
+		ResponseStructure<List<Ticket>> rs= new ResponseStructure<List<Ticket>>();
+		rs.setData(listTickets);
+		rs.setMessage("success");
+		rs.setStatusCode(HttpStatus.OK.value());
+		
+		return new ResponseEntity<ResponseStructure<List<Ticket>>>(rs, HttpStatus.OK);
+		
+	}
+
+	public ResponseEntity<ResponseStructure<Ticket>> findTicketByTicketIdService(long ticketId) {
+		
+		Ticket ticket=ticketRepository.findById(ticketId).orElseThrow(()-> new TicketNotFoundException());
+		
+		ResponseStructure<Ticket> rs=new ResponseStructure<Ticket>();
+		rs.setData(ticket);
+		rs.setMessage("success");
+		rs.setStatusCode(HttpStatus.OK.value());
+		return new ResponseEntity<ResponseStructure<Ticket>>(rs, HttpStatus.OK);
+		
+	}
+
+	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketPurchaseUpcomingService(long customerId) {
+		Customer customer=customerRepo.findById(customerId).orElseThrow(()-> new CustomerNotFoundException());
+		LocalDate today=LocalDate.now();
+		List<Ticket> listTicket= ticketRepository.findByCustomer_IdAndDateGreaterThanEqual(customerId,today);
+		ResponseStructure<List<Ticket>> rs=new ResponseStructure<List<Ticket>>();
+		rs.setData(listTicket);
+		rs.setMessage("success");
+		rs.setStatusCode(HttpStatus.OK.value());
+		
+		return new ResponseEntity<ResponseStructure<List<Ticket>>>(rs, HttpStatus.OK);
+		
+		
 	}
 
 }

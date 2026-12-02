@@ -14,4 +14,6 @@ public interface addMovieRepo extends JpaRepository<Movie, Long> {
 
 	List<Movie> findByTitleContainingIgnoreCase(String movieName);
 
+	public boolean existsByTitleIgnoreCaseAndLanguageIgnoreCaseAndIdNot(String title, String language, Long movieId);
+
 }

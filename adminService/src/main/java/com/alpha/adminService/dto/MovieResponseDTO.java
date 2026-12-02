@@ -8,8 +8,16 @@ public class MovieResponseDTO {
     private String description;
     private String cast;
     private String language;
+    private int duration;
+    public int getDuration() {
+		return duration;
+	}
 
-    // Default Constructor
+	public void setDuration(int duration) {
+		this.duration = duration;
+	}
+
+	// Default Constructor
     public MovieResponseDTO() {
     }
 

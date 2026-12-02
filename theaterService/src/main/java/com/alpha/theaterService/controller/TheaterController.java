@@ -11,12 +11,16 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.alpha.theaterService.dto.BookSeatDto;
 import com.alpha.theaterService.dto.LockedSeatResponseDTO;
+import com.alpha.theaterService.dto.MovieRequestDTO;
+import com.alpha.theaterService.dto.MovieResponseDTO;
+import com.alpha.theaterService.dto.ReleaseSeatLockDto;
 import com.alpha.theaterService.dto.ResponseStructure;
 import com.alpha.theaterService.dto.SeatStatusUpdateDto;
 import com.alpha.theaterService.dto.ShowRequestDto;
@@ -141,6 +145,31 @@ public class TheaterController {
 	public ResponseEntity<Object> updateSeatsStatus(@RequestBody SeatStatusUpdateDto statusUpdateDto) {
 		theaterServices.updateSeatsStatusService(statusUpdateDto);
 		   return ResponseEntity.ok().build();
+	}
+	
+	@PostMapping("/releaseSeatLocks")
+	public ResponseEntity<String> releaseSeatLocksController(
+	        @RequestBody ReleaseSeatLockDto dto) {
+
+	    theaterServices.releaseSeatLocksService(dto);
+
+	    return ResponseEntity.ok("Seat locks released successfully");
+	}
+	
+	@PutMapping("/theater/movie/update")
+	public ResponseEntity<ResponseStructure<MovieResponseDTO>> updateMovie(@RequestBody MovieResponseDTO dto) {
+		ResponseStructure<MovieResponseDTO> response =
+	            theaterServices.updateMovieService(dto);
+
+	    return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	
+	@GetMapping("/theater/show/findByScreen")
+	public ResponseEntity<ResponseStructure<List<Show>>> findShowsByScreen(
+	        @RequestParam long theaterId,
+	        @RequestParam int screenNumber) {
+
+	    return theaterServices.findByshowByScreenAndTheaterIdService(theaterId, screenNumber);
 	}
 	
 	

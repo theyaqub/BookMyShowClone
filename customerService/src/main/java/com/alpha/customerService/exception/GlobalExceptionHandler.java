@@ -18,6 +18,15 @@ public class GlobalExceptionHandler {
 		
 		return new ResponseEntity<ResponseStructure<String>>(rs,HttpStatus.FOUND);
 	}
+	@ExceptionHandler(CustomerNotFoundException.class)
+	public ResponseEntity<ResponseStructure<String>> CustomerNotFoundExceptionHandler() {
+		ResponseStructure<String> rs = new ResponseStructure<String>();
+		rs.setStatusCode(HttpStatus.ALREADY_REPORTED.value());
+		rs.setMessage("customer not found");
+		rs.setData("customer not found");
+		
+		return new ResponseEntity<ResponseStructure<String>>(rs,HttpStatus.FOUND);
+	}
 	
 	 @ExceptionHandler(SeatAlreadyLockedException.class)
 	    public ResponseEntity<ResponseStructure<String>> handleSeatAlreadyLocked(
@@ -31,4 +40,16 @@ public class GlobalExceptionHandler {
 	                HttpStatus.CONFLICT
 	        );
 	    }
+	 @ExceptionHandler(TicketNotFoundException.class)
+	 public ResponseEntity<ResponseStructure<String>> ticketNotFoundExceptionHandler() {
+		 ResponseStructure<String> rs = new ResponseStructure<String>();
+		 rs.setStatusCode(HttpStatus.CONFLICT.value());
+		 rs.setMessage("ticket not found");
+		 rs.setData("success");
+		 return new ResponseEntity<ResponseStructure<String>>(
+				 rs,
+				 HttpStatus.CONFLICT
+				 );
+	 }
+	 
 }
