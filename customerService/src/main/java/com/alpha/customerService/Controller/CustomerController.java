@@ -37,10 +37,11 @@ public class CustomerController {
 	
 	@Autowired
 	private CustomerService CustomerService;
-	@PostMapping("/Customer/CreateAccount")	
-	public ResponseEntity<ResponseStructure<Customer>> CreateCustomer(@RequestBody @Valid CustomerDTO customer) {
-		return CustomerService.createCustomerAccount(customer);
-		
+	@PostMapping("/Customer/CreateAccount")
+	public ResponseEntity<ResponseStructure<Customer>> CreateCustomer(
+	        @Valid @RequestBody CustomerDTO customer) {
+
+	    return CustomerService.createCustomerAccount(customer);
 	}
 	
 	
@@ -66,11 +67,12 @@ public class CustomerController {
 	        @RequestParam String language,
 	        @RequestParam
 	        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-	        LocalDate date) {
+	        LocalDate date,
+	        @RequestParam String city) {
 
 	    return ResponseEntity.ok(
 	            CustomerService.buyTicketsService(
-	                    movieName, language, date
+	                    movieName, language, date,city
 	            )
 	    );
 	}
@@ -125,4 +127,10 @@ public class CustomerController {
 	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketpurchaseupcoming(@RequestParam long customerId) {
 		return CustomerService.ticketPurchaseUpcomingService(customerId);
 	}
+	
+	@GetMapping("/customer/ticketpurchase/past/")
+	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketPurchasePast(@RequestParam long customerId ) {
+		return CustomerService.ticketPurchasePastService(customerId);
+	}
+	
 }

@@ -1,32 +1,43 @@
 
 package com.alpha.customerService.dto;
 
-import org.hibernate.validator.constraints.Length;
-
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CustomerDTO {
+
 	@NotBlank(message = "Name is required")
 	@Size(min = 3, max = 50, message = "Name must be between 3 and 50 characters")
 	private String name;
-	@Length(min=10,max=10, message="phone no must be of size 10")
+
+	@NotNull(message = "Phone number is required")
+	@Min(value = 1000000000L, message = "Phone number must contain exactly 10 digits")
+	@Max(value = 9999999999L, message = "Phone number must contain exactly 10 digits")
 	private long phone;
+
 	@NotBlank(message = "Email is required")
-    @Email(message = "Enter a valid email address with the length 70")
+	@Email(message = "Enter a valid email address")
+	@Size(max = 70, message = "Email cannot exceed 70 characters")
 	private String mail;
-	@Size(min=18,max=70,message="the age should be greater than 18 and less than 70")
+
+	@NotNull(message = "Age is required")
+	@Min(value = 18, message = "Age must be at least 18")
+	@Max(value = 70, message = "Age cannot exceed 70")
 	private int age;
 
+	@NotBlank(message = "Gender is required")
+	@Pattern(regexp = "Male|Female|Other", message = "Gender must be Male, Female, or Other")
 	private String gender;
 
-	// No-argument constructor
 	public CustomerDTO() {
 	}
 
-	// Parameterized constructor
-	public CustomerDTO(String name, long phone, String mail, int age, String gender) {
+	public CustomerDTO(String name, long phone, String mail, Integer age, String gender) {
 		this.name = name;
 		this.phone = phone;
 		this.mail = mail;
@@ -34,7 +45,8 @@ public class CustomerDTO {
 		this.gender = gender;
 	}
 
-	// Getters and Setters
+	// Getters and setters
+
 	public String getName() {
 		return name;
 	}
@@ -43,11 +55,11 @@ public class CustomerDTO {
 		this.name = name;
 	}
 
-	public Long getPhone() {
+	public long getPhone() {
 		return phone;
 	}
 
-	public void setPhone(Long phone) {
+	public void setPhone(long phone) {
 		this.phone = phone;
 	}
 
@@ -59,11 +71,11 @@ public class CustomerDTO {
 		this.mail = mail;
 	}
 
-	public int getAge() {
+	public Integer getAge() {
 		return age;
 	}
 
-	public void setAge(int age) {
+	public void setAge(Integer age) {
 		this.age = age;
 	}
 

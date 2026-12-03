@@ -59,19 +59,24 @@ public class GlobalExceptionHandler {
 	 }
 	 
 	 @ExceptionHandler(MethodArgumentNotValidException.class)
-	 public ResponseStructure<HashMap<String, String>> hdandleMethodArgumentNotValidException( MethodArgumentNotValidException ex) {
-		 ResponseStructure<HashMap<String, String>>rs=new ResponseStructure<HashMap<String,String>>();
-		 rs.setStatusCode(HttpStatus.BAD_REQUEST.value());
-		 rs.setMessage("data validation failed"+ex.getErrorCount());
-		 
-		 HashMap<String, String> map=new HashMap<String, String>();
-		 List<ObjectError> objectErrors=ex.getAllErrors();
-		 for(ObjectError objectError:objectErrors) {
-			 FieldError fieldError=(FieldError) objectError;
-			 map.put(fieldError.getField(), objectError.getDefaultMessage());
-		 }
-		 rs.setData(map);
-		 return rs;
+	 public ResponseEntity<ResponseStructure<HashMap<String, String>>>
+	 handleMethodArgumentNotValidException(
+	         MethodArgumentNotValidException ex) {
+
+	     ResponseStructure<HashMap<String, String>> rs =
+	             new ResponseStructure<>();
+
+	     HashMap<String, String> errors = new HashMap<>();
+
+	     ex.getBindingResult().getFieldErrors().forEach(error ->
+	         errors.put(error.getField(), error.getDefaultMessage())
+	     );
+
+	     rs.setStatusCode(HttpStatus.BAD_REQUEST.value());
+	     rs.setMessage("Data validation failed");
+	     rs.setData(errors);
+
+	     return new ResponseEntity<>(rs, HttpStatus.BAD_REQUEST);
 	 }
 	 
 	 

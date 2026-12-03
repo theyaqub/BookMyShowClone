@@ -104,12 +104,14 @@ public class CustomerService {
 	public ResponseStructure buyTicketsService(
 	        String movieName,
 	        String language,
-	        LocalDate date) {
+	        LocalDate date,
+	        String city) {
 
 	    String url = "http://localhost:8080/theater/findShows"
 	            + "?movieName={movieName}"
 	            + "&language={language}"
-	            + "&date={date}";
+	            + "&date={date}"
+	            + "&city={city}";
 
 	    ResponseEntity<ResponseStructure> response =
 	            restTemplate.getForEntity(
@@ -117,7 +119,8 @@ public class CustomerService {
 	                    ResponseStructure.class,
 	                    movieName,
 	                    language,
-	                    date
+	                    date,
+	                    city
 	            );
 
 	    return response.getBody();
@@ -247,6 +250,18 @@ public class CustomerService {
 		return new ResponseEntity<ResponseStructure<List<Ticket>>>(rs, HttpStatus.OK);
 		
 		
+	}
+
+	public ResponseEntity<ResponseStructure<List<Ticket>>> ticketPurchasePastService(long customerId) {
+		Customer customer=customerRepo.findById(customerId).orElseThrow(()-> new CustomerNotFoundException());
+		List<Ticket> pastTickets=ticketRepository.findByCustomer_IdAndDateBefore(customerId, LocalDate.now());
+		
+		ResponseStructure<List<Ticket>> rs=new ResponseStructure<List<Ticket>>();
+		rs.setData(pastTickets);
+		rs.setMessage("success");
+		rs.setStatusCode(HttpStatus.OK.value());
+		
+		return new ResponseEntity<ResponseStructure<List<Ticket>>>(rs,HttpStatus.OK);
 	}
 
 }

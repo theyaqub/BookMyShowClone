@@ -14,4 +14,6 @@ public interface TicketRepository
 	List<Ticket> findByCustomer_Id(Long customerId);
 	List<Ticket> findByCustomer_IdAndDateGreaterThanEqual(
 	        Long customerId, LocalDate date);
+	List<Ticket> findByCustomer_IdAndDateBefore(
+	        Long customerId, LocalDate date);
 }
