@@ -14,6 +14,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.client.RestTemplate;
 
 import com.alpha.customerService.dto.BookSeatDto;
@@ -33,6 +34,8 @@ import com.alpha.customerService.repo.CustomerRepo;
 import com.alpha.customerService.repo.TicketRepository;
 import com.alpha.customerService.response.ResponseStructure;
 
+import jakarta.validation.Valid;
+
 
 
 
@@ -41,16 +44,21 @@ public class CustomerService {
 	@Autowired
 	private CustomerRepo customerRepo;
 	
-	public ResponseEntity<ResponseStructure<Customer>> createCustomerAccount(Customer customer) {
+	public ResponseEntity<ResponseStructure<Customer>> createCustomerAccount(@RequestBody @Valid CustomerDTO customer) {
 		ResponseStructure<Customer> rs=new ResponseStructure<Customer>();
 		if (customerRepo.findByPhone(customer.getPhone()).isPresent()) {
 		    throw new CustomerAlreadyExistException();
 		}
-		
-		Customer c=customerRepo.save(customer);
+		Customer customer2=new Customer();
+		customer2.setAge(customer.getAge());
+		customer2.setGender(customer.getGender());
+		customer2.setMail(customer.getMail());
+		customer2.setName(customer.getName());
+		customer2.setPhone(customer.getPhone());
+		Customer csaved=customerRepo.save(customer2);
 		rs.setStatusCode(HttpStatus.CREATED.value());
 		rs.setMessage("customer Created Successfully");
-		rs.setData(c);
+		rs.setData(csaved);
 		return new ResponseEntity<ResponseStructure<Customer>>(rs, HttpStatus.CREATED);
 		
 		

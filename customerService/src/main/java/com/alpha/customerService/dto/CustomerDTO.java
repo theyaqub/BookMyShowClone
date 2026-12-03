@@ -1,71 +1,77 @@
 
 package com.alpha.customerService.dto;
 
+import org.hibernate.validator.constraints.Length;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class CustomerDTO {
+	@NotBlank(message = "Name is required")
+	@Size(min = 3, max = 50, message = "Name must be between 3 and 50 characters")
+	private String name;
+	@Length(min=10,max=10, message="phone no must be of size 10")
+	private long phone;
+	@NotBlank(message = "Email is required")
+    @Email(message = "Enter a valid email address with the length 70")
+	private String mail;
+	@Size(min=18,max=70,message="the age should be greater than 18 and less than 70")
+	private int age;
 
-    private String name;
+	private String gender;
 
-    private long phone;
+	// No-argument constructor
+	public CustomerDTO() {
+	}
 
-    private String mail;
+	// Parameterized constructor
+	public CustomerDTO(String name, long phone, String mail, int age, String gender) {
+		this.name = name;
+		this.phone = phone;
+		this.mail = mail;
+		this.age = age;
+		this.gender = gender;
+	}
 
-    private int age;
+	// Getters and Setters
+	public String getName() {
+		return name;
+	}
 
-    private String gender;
+	public void setName(String name) {
+		this.name = name;
+	}
 
-    // No-argument constructor
-    public CustomerDTO() {
-    }
+	public Long getPhone() {
+		return phone;
+	}
 
-    // Parameterized constructor
-    public CustomerDTO(String name, long phone, String mail,
-                       int age, String gender) {
-        this.name = name;
-        this.phone = phone;
-        this.mail = mail;
-        this.age = age;
-        this.gender = gender;
-    }
+	public void setPhone(Long phone) {
+		this.phone = phone;
+	}
 
-    // Getters and Setters
-    public String getName() {
-        return name;
-    }
+	public String getMail() {
+		return mail;
+	}
 
-    public void setName(String name) {
-        this.name = name;
-    }
+	public void setMail(String mail) {
+		this.mail = mail;
+	}
 
+	public int getAge() {
+		return age;
+	}
 
-    public Long getPhone() {
-        return phone;
-    }
+	public void setAge(int age) {
+		this.age = age;
+	}
 
-    public void setPhone(Long phone) {
-        this.phone = phone;
-    }
+	public String getGender() {
+		return gender;
+	}
 
-    public String getMail() {
-        return mail;
-    }
-
-    public void setMail(String mail) {
-        this.mail = mail;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public void setAge(int age) {
-        this.age = age;
-    }
-
-    public String getGender() {
-        return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
+	public void setGender(String gender) {
+		this.gender = gender;
+	}
 }

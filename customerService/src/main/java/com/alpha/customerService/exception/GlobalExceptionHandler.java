@@ -1,7 +1,13 @@
 package com.alpha.customerService.exception;
 
+import java.util.HashMap;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -51,5 +57,22 @@ public class GlobalExceptionHandler {
 				 HttpStatus.CONFLICT
 				 );
 	 }
+	 
+	 @ExceptionHandler(MethodArgumentNotValidException.class)
+	 public ResponseStructure<HashMap<String, String>> hdandleMethodArgumentNotValidException( MethodArgumentNotValidException ex) {
+		 ResponseStructure<HashMap<String, String>>rs=new ResponseStructure<HashMap<String,String>>();
+		 rs.setStatusCode(HttpStatus.BAD_REQUEST.value());
+		 rs.setMessage("data validation failed"+ex.getErrorCount());
+		 
+		 HashMap<String, String> map=new HashMap<String, String>();
+		 List<ObjectError> objectErrors=ex.getAllErrors();
+		 for(ObjectError objectError:objectErrors) {
+			 FieldError fieldError=(FieldError) objectError;
+			 map.put(fieldError.getField(), objectError.getDefaultMessage());
+		 }
+		 rs.setData(map);
+		 return rs;
+	 }
+	 
 	 
 }

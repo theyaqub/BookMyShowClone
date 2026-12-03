@@ -27,6 +27,8 @@ import com.alpha.customerService.entity.Customer;
 import com.alpha.customerService.entity.Ticket;
 import com.alpha.customerService.response.ResponseStructure;
 
+import jakarta.validation.Valid;
+
 
 
 @RestController
@@ -36,7 +38,7 @@ public class CustomerController {
 	@Autowired
 	private CustomerService CustomerService;
 	@PostMapping("/Customer/CreateAccount")	
-	public ResponseEntity<ResponseStructure<Customer>> CreateCustomer(@RequestBody Customer customer) {
+	public ResponseEntity<ResponseStructure<Customer>> CreateCustomer(@RequestBody @Valid CustomerDTO customer) {
 		return CustomerService.createCustomerAccount(customer);
 		
 	}
